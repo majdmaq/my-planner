@@ -18,7 +18,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;transition:trans
 header{position:sticky;top:0;z-index:7;padding:calc(12px + env(safe-area-inset-top)) 18px 12px;background:var(--glass);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:860px;margin:auto}.brand{font-weight:700;font-size:16px;display:flex;align-items:center;gap:9px}.brand:before{content:"";width:26px;height:26px;border-radius:9px;background:linear-gradient(135deg,var(--acc),var(--acc2))}.brand span{color:var(--mut);font-weight:400;font-size:12px}.date{font-size:11px;color:var(--mut)}
 .wrap{width:min(100% - 28px,860px);margin:18px auto 0}.page{display:none}.page.active{display:block;animation:fade .25s}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-#home{display:grid;gap:16px}
+#home{gap:16px}#home.active{display:grid}
 .hero{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:24px 22px;border-radius:30px;color:#fff;background:linear-gradient(135deg,#5b45e8,#8c5cf0 55%,#e0699a);box-shadow:var(--sh)}.hero small{opacity:.85;font-size:12px}.hero h1{margin:4px 0 6px;font-size:clamp(20px,5.4vw,28px);line-height:1.45;font-weight:700}.hero p{margin:0 0 16px;font-size:13px;opacity:.9}.hero .btn{background:#fff;color:#4a35d4;border:0;box-shadow:none}
 .ring{position:relative;flex:none;width:112px;height:112px}.ring svg{width:100%;height:100%;transform:rotate(90deg) scaleX(-1)}.ring circle{fill:none;stroke-width:9;stroke-linecap:round}.rt{stroke:#ffffff30}.ra{stroke:#fff;stroke-dasharray:326.7;stroke-dashoffset:326.7;transition:stroke-dashoffset .7s}.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:23px}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat,.card,.dashpanel{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--sh)}.stat{padding:14px 16px}.stat small{color:var(--mut);font-size:11px}.stat strong{display:block;font-size:26px;line-height:1.3;font-weight:700}.stat:nth-child(1) strong{color:var(--acc)}.stat:nth-child(2) strong{color:var(--acc2)}.stat:nth-child(3) strong{color:var(--ok)}.stat:nth-child(4) strong{color:var(--ink)}
@@ -39,6 +39,11 @@ footer{text-align:center;color:var(--mut);font-size:11px;margin:24px 0}.timer{fo
 </style>
 </head>
 <body>
+<noscript><div style="padding:14px;background:#e2415f;color:#fff;text-align:center">JavaScript معطّل هنا. افتح التطبيق من رابط الموقع في Safari أو Chrome.</div></noscript>
+<script>
+try{localStorage.getItem('t')}catch(e){const m={};try{Object.defineProperty(window,'localStorage',{value:{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]}},configurable:true})}catch(e2){}window.__memStore=1}
+window.addEventListener('error',e=>{const d=document.createElement('div');d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99;background:#e2415f;color:#fff;padding:10px;font:12px monospace;direction:ltr';d.textContent='خطأ: '+e.message+' (سطر '+e.lineno+')';document.body.appendChild(d)});
+</script>
 <header>
  <div class="top"><div class="brand">مخططي <span>مساحة إنجازك</span></div><div style="display:flex;align-items:center;gap:10px"><button id="themeQuick" class="btn light" style="padding:7px 12px" onclick="toggleTheme()" aria-label="تبديل المظهر">☾</button><div class="date" id="today"></div></div></div>
 </header>
@@ -274,6 +279,7 @@ function resetTimer(){setTimer(timerLen,timerKind)}
 function setAccent(v){const c=v&&v.length?v:'';if(c){document.body.style.setProperty('--acc',c);localStorage.setItem('myPlannerAccent',c)}else{document.body.style.removeProperty('--acc');localStorage.removeItem('myPlannerAccent')}}
 setAccent(localStorage.getItem('myPlannerAccent')||'');
 setTimeout(()=>{if(data.tasks.length&&(!data.lastExport||(Date.now()-new Date(data.lastExport))/864e5>7))toast('لم تصدّر نسخة احتياطية منذ أكثر من أسبوع. افتح الإعدادات وصدّر بياناتك.')},2500);
+if(window.__memStore)setTimeout(()=>toast('التخزين غير متاح هنا، فلن تُحفظ بياناتك. افتح التطبيق من رابط الموقع.'),800);
 if(location.search.includes('new=1'))setTimeout(()=>openTask(),300);
 setTheme(localStorage.getItem('myPlannerTheme')||'dark');render();setInterval(checkReminders,20000);
 </script>

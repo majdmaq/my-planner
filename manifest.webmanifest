@@ -1,6 +1,6 @@
 {
   "id": "/",
-  "name": "My Planner Aurora 6.0 - مخططي",
+  "name": "My Planner Aurora 6.1 - مخططي",
   "short_name": "مخططي",
   "description": "مخطط الدراسة والمهام والعادات والتركيز والقراءة",
   "lang": "ar",
@@ -22,6 +22,12 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "مهمة جديدة",
+      "url": "./?new=1"
     }
   ]
 }

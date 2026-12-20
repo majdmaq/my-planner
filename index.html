@@ -33,15 +33,21 @@ input,select,textarea{width:100%;border:1px solid var(--line);border-radius:14px
 .progress{height:10px;background:var(--surf2);border-radius:30px;overflow:hidden;margin-top:10px}.progress i{display:block;height:100%;width:0;border-radius:30px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .5s}
 footer{text-align:center;color:var(--mut);font-size:11px;margin:24px 0}.timer{font-size:clamp(56px,16vw,80px);font-weight:700;text-align:center;color:var(--acc);padding:16px 0 6px;font-variant-numeric:tabular-nums}.focusbox{text-align:center;padding:26px 18px}.focusbox .actions{max-width:420px;margin:14px auto 0}
 @media(min-width:650px){.stats{grid-template-columns:repeat(4,1fr)}.dashgrid{grid-template-columns:1.1fr .9fr}.modal{align-items:center}.sheet{margin:auto}.hero{padding:30px}}
+#toast{position:fixed;z-index:30;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:16px;font-size:13px;display:flex;gap:12px;align-items:center;opacity:0;pointer-events:none;transition:.25s;max-width:90%}#toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}#toast button{border:0;background:none;color:var(--acc2);font-weight:700}
+.quick{display:flex;gap:8px}.quick input{flex:1}.dots{display:flex;gap:5px;margin:7px 0 2px}.dot{width:14px;height:14px;border-radius:5px;background:var(--surf2);border:1px solid var(--line)}.dot.on{background:var(--ok);border-color:var(--ok)}
+.bars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:130px;margin-top:14px}.bars div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px;font-size:10px;color:var(--mut)}.bars i{display:block;width:100%;max-width:30px;border-radius:8px 8px 4px 4px;background:linear-gradient(var(--acc),var(--acc2));min-height:4px}.bars b{color:var(--ink);font-size:11px}
 </style>
 </head>
 <body>
 <header>
  <div class="top"><div class="brand">مخططي <span>مساحة إنجازك</span></div><div style="display:flex;align-items:center;gap:10px"><button id="themeQuick" class="btn light" style="padding:7px 12px" onclick="toggleTheme()" aria-label="تبديل المظهر">☾</button><div class="date" id="today"></div></div></div>
 </header>
+<div id="toast"></div>
 <div class="wrap">
  <section id="home" class="page active">
   <div class="hero"><div><small id="greet"></small><h1>انهض يا مجد، أمك تنتظر نجاحك</h1><p id="heroSub"></p><button class="btn" onclick="openTask()">＋ أضف مهمة اليوم</button></div><div class="ring"><svg viewBox="0 0 120 120"><circle class="rt" cx="60" cy="60" r="52"/><circle id="ringArc" class="ra" cx="60" cy="60" r="52"/></svg><b id="ringPct">0%</b></div></div>
+  <form class="quick" onsubmit="quickAdd(event)"><input id="qa" maxlength="90" placeholder="أضف مهمة سريعة لليوم…"><button class="btn">إضافة</button></form>
+  <div class="dashpanel" id="overduePanel" hidden><div class="sectionhead"><h2>مهام متأخرة</h2><span class="muted">تحتاج انتباهك</span></div><div id="overdue" class="list"></div></div>
   <div class="stats">
    <div class="stat"><small>المواد الدراسية</small><strong id="sSubjects">0</strong></div>
    <div class="stat"><small>المهام المفتوحة</small><strong id="sOpen">0</strong></div>
@@ -64,6 +70,7 @@ footer{text-align:center;color:var(--mut);font-size:11px;margin:24px 0}.timer{fo
 
  <section id="tasks" class="page">
   <div class="sectionhead"><h2>كل المهام</h2><button class="btn" onclick="openTask()">+ مهمة جديدة</button></div>
+  <input id="taskSearch" oninput="render()" placeholder="ابحث في المهام…" style="margin-bottom:8px">
   <div class="row" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
    <select id="filterStatus" onchange="render()"><option value="all">كل الحالات</option><option value="open">غير مكتملة</option><option value="done">مكتملة</option></select>
    <select id="filterType" onchange="render()"><option value="all">كل الأنواع</option><option>تكليف</option><option>كوز</option><option>اختبار</option><option>مذاكرة</option><option>قراءة</option><option>مهارة</option><option>أخرى</option></select>
@@ -85,7 +92,7 @@ footer{text-align:center;color:var(--mut);font-size:11px;margin:24px 0}.timer{fo
  </section>
  <section id="focus" class="page">
   <div class="sectionhead"><h2>مؤقت التركيز</h2><span class="muted">Pomodoro</span></div>
-  <div class="card focusbox"><div class="muted">جلسة تركيز</div><div id="timerDisplay" class="timer">25:00</div><div class="muted" id="timerLabel">جاهز للبدء</div><div class="actions"><button class="btn" id="timerStart" onclick="toggleTimer()">ابدأ</button><button class="btn ghost" onclick="resetTimer()">إعادة ضبط</button></div><div class="actions"><button class="btn light" onclick="setTimer(25,'تركيز')">25 دقيقة</button><button class="btn light" onclick="setTimer(5,'استراحة')">استراحة 5 دقائق</button></div></div>
+  <div class="card focusbox"><div class="muted">جلسة تركيز</div><div id="timerDisplay" class="timer">25:00</div><div class="muted" id="timerLabel">جاهز للبدء</div><div class="actions"><button class="btn" id="timerStart" onclick="toggleTimer()">ابدأ</button><button class="btn ghost" onclick="resetTimer()">إعادة ضبط</button></div><div class="actions" style="flex-wrap:wrap"><button class="btn light" onclick="setTimer(25,'تركيز')">25 تركيز</button><button class="btn light" onclick="setTimer(50,'تركيز')">50 تركيز</button><button class="btn light" onclick="setTimer(5,'استراحة')">استراحة 5</button><button class="btn light" onclick="setTimer(10,'استراحة')">استراحة 10</button></div></div>
   <div class="card" style="margin-top:12px"><b>جلسات اليوم</b><strong id="focusCount" style="display:block;font-size:25px;margin-top:6px">0</strong><span class="muted">جلسة مكتملة</span></div>
  </section>
  <section id="library" class="page">
@@ -95,10 +102,11 @@ footer{text-align:center;color:var(--mut);font-size:11px;margin:24px 0}.timer{fo
   <div class="sectionhead"><h2>السجل الأكاديمي</h2><button class="btn" onclick="addGrade()">+ درجة</button></div><div class="card"><small class="muted">متوسط الدرجات المسجلة</small><strong id="gradeAverage" style="display:block;font-size:28px">—</strong></div><div id="gradeList" class="list" style="margin-top:12px"></div>
  </section>
  <section id="reports" class="page">
-  <div class="sectionhead"><h2>تقارير الإنجاز</h2></div><div class="stats"><div class="stat"><small>المهام المكتملة</small><strong id="reportDone">0</strong></div><div class="stat"><small>العادات المسجلة</small><strong id="reportHabits">0</strong></div><div class="stat"><small>الكتب</small><strong id="reportBooks">0</strong></div><div class="stat"><small>جلسات التركيز</small><strong id="reportFocus">0</strong></div></div><div class="card" style="margin-top:12px"><b>إنجاز المهام</b><div class="progress"><i id="reportProgress"></i></div><p id="reportText" class="muted"></p></div>
+  <div class="sectionhead"><h2>تقارير الإنجاز</h2></div><div class="stats"><div class="stat"><small>المهام المكتملة</small><strong id="reportDone">0</strong></div><div class="stat"><small>العادات المسجلة</small><strong id="reportHabits">0</strong></div><div class="stat"><small>الكتب</small><strong id="reportBooks">0</strong></div><div class="stat"><small>جلسات التركيز</small><strong id="reportFocus">0</strong></div></div><div class="card" style="margin-top:12px"><b>إنجاز المهام</b><div class="progress"><i id="reportProgress"></i></div><p id="reportText" class="muted"></p></div><div class="card" style="margin-top:12px"><b>مهام أُنجزت آخر 7 أيام</b><div class="bars" id="weekChart"></div></div>
  </section>
  <section id="settings" class="page">
   <div class="sectionhead"><h2>الإعدادات والبيانات</h2></div>
+  <div class="card" style="margin-bottom:12px"><b>لون التطبيق</b><p class="muted">اختر اللون الأساسي الذي يعجبك.</p><div class="actions"><input type="color" id="accentPick" value="#8c7cff" oninput="setAccent(this.value)" style="height:46px;padding:4px"><button class="btn ghost" onclick="setAccent('')">الأصلي</button></div></div>
   <div class="card" style="margin-bottom:12px"><b>المظهر</b><p class="muted">اختر المظهر الذي يريح عينيك.</p><select id="themeSelect" onchange="setTheme(this.value)"><option value="dark">داكن</option><option value="light">فاتح</option><option value="system">حسب الجهاز</option></select></div>
   <div class="card">
    <b>التذكيرات</b>
@@ -115,7 +123,7 @@ footer{text-align:center;color:var(--mut);font-size:11px;margin:24px 0}.timer{fo
    <b>إعادة ضبط</b><p class="muted">حذف جميع المواد والمهام المخزنة على هذا الجهاز.</p>
    <button class="btn danger" onclick="resetData()">حذف جميع البيانات</button>
   </div>
-  <footer>My Planner Aurora 6.0 · مساحة إنجازك الشخصية</footer>
+  <footer>My Planner Aurora 6.1 · مساحة إنجازك الشخصية</footer>
  </section>
 </div>
 
@@ -187,10 +195,11 @@ function openTask(weekMode=false,id=null){
  <div class="row"><div><label>التصنيف</label><select name="type">${['تكليف','كوز','اختبار','مذاكرة','قراءة','مهارة','أخرى'].map(x=>`<option ${t.type===x?'selected':''}>${x}</option>`).join('')}</select></div><div><label>المادة المرتبطة</label><select name="subject">${subjectOptions}</select></div></div>
  <div class="row"><div><label>التاريخ</label><input name="date" type="date" required value="${d}"></div><div><label>الوقت</label><input name="time" type="time" value="${esc(t.time||'')}"></div></div>
  <div class="row"><div><label>الأولوية</label><select name="priority"><option value="عادية" ${t.priority==='عادية'?'selected':''}>عادية</option><option value="مرتفعة" ${t.priority==='مرتفعة'?'selected':''}>مرتفعة</option><option value="منخفضة" ${t.priority==='منخفضة'?'selected':''}>منخفضة</option></select></div><div><label>تذكير قبل الموعد</label><select name="remind"><option value="0">بدون تذكير</option><option value="5">5 دقائق</option><option value="15">15 دقيقة</option><option value="30">30 دقيقة</option><option value="60">ساعة</option><option value="1440">يوم</option></select></div></div>
+ <label>التكرار</label><select name="repeat"><option value="">بدون تكرار</option><option value="daily" ${t.repeat==='daily'?'selected':''}>يومياً</option><option value="weekly" ${t.repeat==='weekly'?'selected':''}>أسبوعياً</option></select>
  <label>تفاصيل المطلوب</label><textarea name="details" rows="3" placeholder="ما الذي تريد إنجازه تحديداً؟">${esc(t.details||'')}</textarea>
  <div class="actions"><button class="btn" type="submit">حفظ المهمة</button><button class="btn ghost" type="button" onclick="closeModal()">إلغاء</button></div></form>`);
  if(t.remind)document.querySelector('#taskForm [name=remind]').value=String(t.remind);
- $('taskForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);let obj={title:f.get('title').trim(),type:f.get('type'),subject:f.get('subject'),date:f.get('date'),time:f.get('time'),priority:f.get('priority'),remind:+f.get('remind'),details:f.get('details').trim(),done:t.done||false,reminded:t.reminded||false};if(id)Object.assign(t,obj);else data.tasks.push({id:uid(),...obj});closeModal();save()}
+ $('taskForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);let obj={title:f.get('title').trim(),type:f.get('type'),subject:f.get('subject'),date:f.get('date'),time:f.get('time'),priority:f.get('priority'),remind:+f.get('remind'),details:f.get('details').trim(),repeat:f.get('repeat')||'',done:t.done||false,reminded:t.reminded||false};if(id)Object.assign(t,obj);else data.tasks.push({id:uid(),...obj});closeModal();save()}
 }
 function subjectName(id){return data.subjects.find(s=>s.id===id)?.name||'نشاط عام'}
 function taskCard(t){return `<div class="item"><input class="check" type="checkbox" ${t.done?'checked':''} onchange="toggleTask('${t.id}')"><div class="itemmain"><div class="itemtitle" style="${t.done?'text-decoration:line-through;color:#8993a4':''}">${esc(t.title)}</div><div class="meta">${esc(subjectName(t.subject))} · ${esc(t.type)} · ${t.date}${t.time?' · '+t.time:''}</div>${t.details?`<div class="meta">${esc(t.details)}</div>`:''}<span class="tag ${t.done?'done':t.priority==='مرتفعة'?'high':''}">${t.done?'مكتملة':t.priority==='مرتفعة'?'أولوية مرتفعة':t.type}</span></div><button class="btn ghost" style="padding:7px 9px" onclick="openTask(false,'${t.id}')">✎</button><button class="btn danger" style="padding:7px 9px" onclick="deleteTask('${t.id}')">×</button></div>`}
@@ -203,7 +212,7 @@ function render(){
  let todayTasks=sorted.filter(t=>t.date===date&&!t.done);$('todayTasks').innerHTML=todayTasks.length?todayTasks.map(taskCard).join(''):'<div class="empty">لا توجد مهام مسجلة لهذا اليوم. أضف مهمة وابدأ بتنظيم يومك.</div>';
  let up=sorted.filter(t=>!t.done&&t.date>=date).slice(0,5);$('upcoming').innerHTML=up.length?up.map(taskCard).join(''):'<div class="empty">لا توجد مهام قادمة.</div>';
  $('subjectList').innerHTML=data.subjects.length?data.subjects.map(s=>{let ts=data.tasks.filter(t=>t.subject===s.id),dn=ts.filter(t=>t.done).length;return `<div class="item"><div class="itemmain"><div class="itemtitle">${esc(s.name)}</div><div class="meta">${ts.length} مهمة · ${dn} مكتملة</div>${s.note?`<div class="meta">${esc(s.note)}</div>`:''}<span class="tag">${ts.length?Math.round(dn/ts.length*100):0}% إنجاز</span></div><button class="btn light" onclick="openSubject('${s.id}')">تعديل</button><button class="btn danger" onclick="deleteSubject('${s.id}')">×</button></div>`}).join(''):'<div class="empty">لم تضف أي مادة بعد.</div>';
- let status=$('filterStatus')?.value||'all',type=$('filterType')?.value||'all';let filtered=sorted.filter(t=>(status==='all'||(status==='done'?t.done:!t.done))&&(type==='all'||t.type===type));$('taskList').innerHTML=filtered.length?filtered.map(taskCard).join(''):'<div class="empty">لا توجد مهام تطابق التصفية.</div>';
+ let status=$('filterStatus')?.value||'all',type=$('filterType')?.value||'all';let qs=($('taskSearch')?.value||'').trim();let filtered=sorted.filter(t=>(!qs||(t.title+' '+(t.details||'')).includes(qs))&&(status==='all'||(status==='done'?t.done:!t.done))&&(type==='all'||t.type===type));$('taskList').innerHTML=filtered.length?filtered.map(taskCard).join(''):'<div class="empty">لا توجد مهام تطابق التصفية.</div>';
  let start=new Date();start.setDate(start.getDate()-start.getDay());let weekTasks=sorted.filter(t=>{let dt=new Date(t.date+'T00:00:00');return dt>=start&&dt<new Date(start.getTime()+7*86400000)});
  $('weekGrid').innerHTML=days.map((day,i)=>{let dt=new Date(start);dt.setDate(start.getDate()+i);let key=ymd(dt),arr=weekTasks.filter(t=>t.date===key);return `<div class="day"><b>${day}</b><small>${dt.getDate()}/${dt.getMonth()+1}</small>${arr.map(t=>`<div class="slot">${esc(t.time||'')} ${esc(t.title)}</div>`).join('')}</div>`}).join('');
  $('weekList').innerHTML=weekTasks.length?weekTasks.map(taskCard).join(''):'<div class="empty">أسبوعك فارغ حالياً. أضف أنشطة لتوزيعها على أيام الأسبوع.</div>';
@@ -216,9 +225,56 @@ function heroUpdate(date,pct){const tt=data.tasks.filter(t=>t.date===date),td=tt
 function deleteSubject(id){if(confirm('حذف المادة؟ ستبقى مهامها كأنشطة عامة.')){data.subjects=data.subjects.filter(s=>s.id!==id);data.tasks.forEach(t=>{if(t.subject===id)t.subject='' });save()}}
 async function enableNotifications(){if(!('Notification'in window)){$('notifyStatus').textContent='هذا المتصفح لا يدعم إشعارات الويب.';return}let p=await Notification.requestPermission();$('notifyStatus').textContent=p==='granted'?'تم السماح بالإشعارات. اترك الصفحة مفتوحة لتعمل التذكيرات في هذه النسخة.':'لم يتم منح إذن الإشعارات.'}
 function checkReminders(){if(!('Notification'in window)||Notification.permission!=='granted')return;let now=Date.now();data.tasks.forEach(t=>{if(t.done||!t.time||!t.remind||t.reminded)return;let due=new Date(t.date+'T'+t.time+':00').getTime()-t.remind*60000;if(now>=due&&now<due+60000){new Notification('تذكير: '+t.title,{body:subjectName(t.subject)+' · '+t.date+' '+t.time});t.reminded=true;localStorage.setItem('myPlannerData',JSON.stringify(data))}})}
-function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='my-planner-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='my-planner-backup.json';data.lastExport=ymd();localStorage.setItem('myPlannerData',JSON.stringify(data));a.click();toast('تم تصدير النسخة الاحتياطية');URL.revokeObjectURL(a.href)}
 function importData(e){let file=e.target.files[0];if(!file)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.subjects)||!Array.isArray(x.tasks))throw 0;data=x;migrate();save();alert('تم استيراد البيانات')}catch{alert('الملف غير صالح')}};r.readAsText(file)}
 function resetData(){if(confirm('هل أنت متأكد؟ لا يمكن التراجع عن حذف البيانات.')){data={subjects:[],tasks:[]};migrate();save()}}
+
+function migrate(){data.subjects ||= [];data.tasks ||= [];data.habits ||= [];data.books ||= [];data.grades ||= [];data.focusSessions ||= 0;data.focusLog ||= {}}migrate();
+let timerEnd=0,timerLen=25;
+function toast(m,undo){const t=$('toast');t.innerHTML='<span>'+esc(m)+'</span>'+(undo?'<button>تراجع</button>':'');t.classList.add('show');if(undo)t.querySelector('button').onclick=()=>{undo();t.classList.remove('show')};clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),undo?5000:2500)}
+function del(fn,m){const snap=JSON.stringify(data);fn();save();toast(m,()=>{data=JSON.parse(snap);migrate();save()})}
+function askForm(title,fields,cb){openModal(title,`<form id="gf">${fields.map(f=>`<label>${f.l}</label><input name="${f.n}" type="${f.t||'text'}" value="${esc(f.v??'')}" ${f.r?'required':''} ${f.t==='number'?'min="0" step="any"':''}>`).join('')}<div class="actions"><button class="btn" type="submit">حفظ</button><button class="btn ghost" type="button" onclick="closeModal()">إلغاء</button></div></form>`);$('gf').onsubmit=e=>{e.preventDefault();cb(new FormData(e.target));closeModal();save()}}
+function quickAdd(e){e.preventDefault();const v=$('qa').value.trim();if(!v)return;data.tasks.push({id:uid(),title:v,type:'أخرى',subject:'',date:ymd(),time:'',priority:'عادية',remind:0,details:'',repeat:'',done:false});$('qa').value='';save();toast('أُضيفت المهمة')}
+function toggleTask(id){let t=data.tasks.find(x=>x.id===id);t.done=!t.done;t.doneAt=t.done?ymd():'';if(t.done&&t.repeat){let d=new Date(t.date+'T00:00:00');d.setDate(d.getDate()+(t.repeat==='weekly'?7:1));data.tasks.push({...t,id:uid(),date:ymd(d),done:false,doneAt:'',reminded:false});toast('أُنشئت المهمة المتكررة التالية')}save()}
+function deleteTask(id){del(()=>{data.tasks=data.tasks.filter(x=>x.id!==id)},'حُذفت المهمة')}
+function deleteSubject(id){del(()=>{data.subjects=data.subjects.filter(s=>s.id!==id);data.tasks.forEach(t=>{if(t.subject===id)t.subject=''})},'حُذفت المادة')}
+function addHabit(id){const h=data.habits.find(x=>x.id===id)||{};askForm(id?'تعديل العادة':'عادة جديدة',[{n:'name',l:'ما العادة التي تريد متابعتها؟',v:h.name,r:1}],f=>{const n=f.get('name').trim();id?h.name=n:data.habits.push({id:uid(),name:n,days:[]})})}
+function delHabit(id){del(()=>{data.habits=data.habits.filter(x=>x.id!==id)},'حُذفت العادة')}
+function addBook(id){const b=data.books.find(x=>x.id===id)||{};askForm(id?'تعديل الكتاب':'كتاب جديد',[{n:'title',l:'عنوان الكتاب',v:b.title,r:1},{n:'author',l:'المؤلف (اختياري)',v:b.author},{n:'total',l:'عدد الصفحات الكلي',t:'number',v:b.total||''},{n:'read',l:'الصفحات المقروءة',t:'number',v:b.read||0}],f=>{const o={title:f.get('title').trim(),author:f.get('author').trim(),total:Math.max(0,+f.get('total')||0),read:Math.max(0,+f.get('read')||0)};if(o.total)o.read=Math.min(o.read,o.total);id?Object.assign(b,o):data.books.push({id:uid(),...o})})}
+function updateBook(id){addBook(id)}
+function delBook(id){del(()=>{data.books=data.books.filter(x=>x.id!==id)},'حُذف الكتاب')}
+function addGrade(id){const g=data.grades.find(x=>x.id===id)||{};askForm(id?'تعديل الدرجة':'درجة جديدة',[{n:'subject',l:'اسم المادة',v:g.subject,r:1},{n:'score',l:'درجتك',t:'number',v:g.score,r:1},{n:'max',l:'الدرجة النهائية',t:'number',v:g.max||100,r:1}],f=>{const o={subject:f.get('subject').trim(),score:+f.get('score'),max:+f.get('max')};if(!(o.max>0)||o.score<0||o.score>o.max){toast('تحقق من الدرجات المدخلة');return}id?Object.assign(g,o):data.grades.push({id:uid(),...o})})}
+function delGrade(id){del(()=>{data.grades=data.grades.filter(x=>x.id!==id)},'حُذفت الدرجة')}
+function streak(h){let n=0,d=new Date();if(!h.days.includes(ymd(d)))d.setDate(d.getDate()-1);while(h.days.includes(ymd(d))){n++;d.setDate(d.getDate()-1)}return n}
+const EM=t=>`<div class="empty">${t}</div>`,IB=(f,i)=>`<button class="btn ghost" style="padding:8px 10px" onclick="${f}('${i}')">✎</button>`,XB=(f,i)=>`<button class="btn danger" style="padding:8px 10px" onclick="${f}('${i}')">×</button>`;
+function renderExtra(){
+ const td=ymd();
+ $('habitList').innerHTML=data.habits.length?data.habits.map(h=>{h.days||=[];const on=h.days.includes(td),dots=[6,5,4,3,2,1,0].map(i=>{const d=new Date();d.setDate(d.getDate()-i);return `<span class="dot ${h.days.includes(ymd(d))?'on':''}"></span>`}).join('');return `<div class="item"><div class="itemmain"><b>${esc(h.name)}</b><div class="dots">${dots}</div><div class="meta">سلسلة ${streak(h)} يوم · ${h.days.length} يوم إجمالاً</div></div><button class="btn ${on?'ghost':'light'}" onclick="toggleHabit('${h.id}')">${on?'تم ✓':'إنجاز اليوم'}</button>${IB('addHabit',h.id)}${XB('delHabit',h.id)}</div>`}).join(''):EM('أضف أول عادة تريد الالتزام بها.');
+ $('bookList').innerHTML=data.books.length?data.books.map(b=>`<div class="item"><div class="itemmain"><b>${esc(b.title)}</b><div class="meta">${esc(b.author||'')}${b.author?' · ':''}${b.read||0}${b.total?' / '+b.total+' صفحة':' صفحة'}</div><div class="progress"><i style="width:${b.total?Math.min(100,(b.read||0)/b.total*100):0}%"></i></div></div>${IB('addBook',b.id)}${XB('delBook',b.id)}</div>`).join(''):EM('مكتبتك فارغة. أضف كتابك الحالي.');
+ const avg=data.grades.length?Math.round(data.grades.reduce((a,g)=>a+g.score/g.max*100,0)/data.grades.length):null;$('gradeAverage').textContent=avg===null?'—':avg+'%';
+ const sub=n=>{const a=data.grades.filter(g=>g.subject===n);return Math.round(a.reduce((x,g)=>x+g.score/g.max*100,0)/a.length)};
+ $('gradeList').innerHTML=data.grades.length?data.grades.map(g=>`<div class="item"><div class="itemmain"><b>${esc(g.subject)}</b><div class="meta">${g.score} من ${g.max} · ${Math.round(g.score/g.max*100)}% · متوسط المادة ${sub(g.subject)}%</div></div>${IB('addGrade',g.id)}${XB('delGrade',g.id)}</div>`).join(''):EM('لم تسجل درجات بعد.');
+ const mins=data.focusLog[td]||0;$('focusCount').textContent=data.focusSessions||0;$('focusCount').nextElementSibling.textContent=`جلسة مكتملة · ${mins} دقيقة تركيز اليوم`;
+ const total=data.tasks.length,done=data.tasks.filter(t=>t.done).length,p=total?Math.round(done/total*100):0;
+ $('reportDone').textContent=done;$('reportHabits').textContent=data.habits.length;$('reportBooks').textContent=data.books.length;$('reportFocus').textContent=data.focusSessions||0;$('reportProgress').style.width=p+'%';$('reportText').textContent=`أنجزت ${done} من أصل ${total} مهمة (${p}%).`;
+ const wk=[6,5,4,3,2,1,0].map(i=>{const d=new Date();d.setDate(d.getDate()-i);const k=ymd(d);return [days[d.getDay()],data.tasks.filter(t=>t.doneAt===k).length]}),mx=Math.max(1,...wk.map(x=>x[1]));
+ $('weekChart').innerHTML=wk.map(x=>`<div><b>${x[1]}</b><i style="height:${x[1]/mx*80}%"></i>${x[0]}</div>`).join('');
+ showTimer();
+}
+function heroUpdate(date,pct){const tt=data.tasks.filter(t=>t.date===date),td=tt.filter(t=>t.done).length,p=tt.length?Math.round(td/tt.length*100):pct,h=new Date().getHours();
+ $('ringArc').style.strokeDashoffset=326.7*(1-p/100);$('ringPct').textContent=p+'%';$('greet').textContent=h<12?'صباح الخير':h<18?'مساء النور':'مساء الخير';
+ $('heroSub').textContent=tt.length?`أنجزت ${td} من ${tt.length} مهام اليوم.`:'لا مهام اليوم بعد. اختر خطوة واحدة وابدأ بها.';
+ const od=data.tasks.filter(t=>!t.done&&t.date<date).sort((a,b)=>a.date.localeCompare(b.date));$('overduePanel').hidden=!od.length;$('overdue').innerHTML=od.slice(0,5).map(taskCard).join('')}
+function beep(){try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator();o.connect(c.destination);o.frequency.value=880;o.start();setTimeout(()=>{o.stop();c.close()},350)}catch{}}
+function tick(){timerSeconds=Math.max(0,Math.round((timerEnd-Date.now())/1000));showTimer();if(timerSeconds<=0)finishTimer()}
+function finishTimer(){clearInterval(timerInterval);timerInterval=null;$('timerStart').textContent='ابدأ';if(timerKind==='تركيز'){data.focusSessions=(data.focusSessions||0)+1;data.focusLog[ymd()]=(data.focusLog[ymd()]||0)+timerLen}timerSeconds=timerLen*60;save();beep();navigator.vibrate?.([200,100,200]);toast(timerKind==='تركيز'?'أحسنت! انتهت جلسة التركيز.':'انتهت الاستراحة.')}
+function toggleTimer(){if(timerInterval){clearInterval(timerInterval);timerInterval=null;timerSeconds=Math.max(0,Math.round((timerEnd-Date.now())/1000));$('timerStart').textContent='استئناف';return}timerEnd=Date.now()+timerSeconds*1000;$('timerStart').textContent='إيقاف';timerInterval=setInterval(tick,500)}
+function setTimer(m,k){clearInterval(timerInterval);timerInterval=null;timerLen=m;timerSeconds=m*60;timerKind=k;$('timerStart').textContent='ابدأ';showTimer()}
+function resetTimer(){setTimer(timerLen,timerKind)}
+function setAccent(v){const c=v&&v.length?v:'';if(c){document.body.style.setProperty('--acc',c);localStorage.setItem('myPlannerAccent',c)}else{document.body.style.removeProperty('--acc');localStorage.removeItem('myPlannerAccent')}}
+setAccent(localStorage.getItem('myPlannerAccent')||'');
+setTimeout(()=>{if(data.tasks.length&&(!data.lastExport||(Date.now()-new Date(data.lastExport))/864e5>7))toast('لم تصدّر نسخة احتياطية منذ أكثر من أسبوع. افتح الإعدادات وصدّر بياناتك.')},2500);
+if(location.search.includes('new=1'))setTimeout(()=>openTask(),300);
 setTheme(localStorage.getItem('myPlannerTheme')||'dark');render();setInterval(checkReminders,20000);
 </script>
 <script>if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));</script>

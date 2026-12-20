@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#172554">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>My Planner | مخططي</title>
+<style>
+:root{--bg:#f4f6fb;--panel:#fff;--ink:#182235;--muted:#718096;--line:#e5eaf2;--blue:#3157d5;--blue2:#eaf0ff;--green:#16845b;--amber:#b7791f;--red:#c24141;--shadow:0 8px 28px rgba(26,42,77,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+header{background:linear-gradient(135deg,#172554,#2949a5);color:white;padding:24px 18px 22px;border-radius:0 0 26px 26px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}.brand{font-weight:800;font-size:18px}.date{font-size:12px;opacity:.8}
+h1{font-size:25px;margin:20px 0 4px}.sub{opacity:.8;font-size:13px}
+.wrap{max-width:760px;margin:auto;padding:16px 14px 94px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:-4px}
+.stat,.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;box-shadow:var(--shadow)}
+.stat small{color:var(--muted)}.stat strong{display:block;font-size:25px;margin-top:5px}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;margin:23px 2px 11px}
+h2{font-size:17px;margin:0}.muted{color:var(--muted);font-size:12px}
+.btn{border:0;border-radius:12px;padding:10px 14px;background:var(--blue);color:#fff;font-weight:700;font-size:13px;cursor:pointer}
+.btn.light{background:var(--blue2);color:var(--blue)}.btn.ghost{background:#f0f2f6;color:#344054}.btn.danger{background:#fff0f0;color:var(--red)}
+.list{display:grid;gap:9px}.item{display:flex;align-items:flex-start;gap:10px;background:var(--panel);border:1px solid var(--line);padding:13px;border-radius:14px}
+.itemmain{flex:1;min-width:0}.itemtitle{font-weight:700;font-size:14px}.meta{font-size:12px;color:var(--muted);margin-top:4px}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;font-size:10px;background:#edf1f7;color:#526174;margin-top:7px}
+.tag.high{background:#fff0e9;color:#b45309}.tag.done{background:#e6f7ef;color:#14734e}
+.check{width:20px;height:20px;accent-color:var(--green);margin-top:2px}
+.empty{padding:22px;text-align:center;color:var(--muted);background:#fff;border:1px dashed #cbd5e1;border-radius:15px;font-size:13px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 4px calc(9px + env(safe-area-inset-bottom));z-index:5}
+nav button{border:0;background:none;color:#758196;font-size:11px;display:grid;gap:4px;justify-items:center;min-width:58px}
+nav button.active{color:var(--blue);font-weight:800}nav span{font-size:19px}
+.page{display:none}.page.active{display:block}
+input,select,textarea{width:100%;border:1px solid #d7deea;border-radius:11px;padding:11px;background:#fff;color:var(--ink);font:inherit;font-size:14px}
+label{display:block;font-size:12px;font-weight:700;margin:12px 0 6px}
+form .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modal{position:fixed;inset:0;background:#10182888;display:none;align-items:flex-end;z-index:10}.modal.show{display:flex}
+.sheet{background:#fff;width:100%;max-width:650px;margin:auto auto 0;border-radius:22px 22px 0 0;padding:20px 17px calc(20px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
+.sheethead{display:flex;justify-content:space-between;align-items:center}
+.close{border:0;background:#eef1f6;border-radius:50%;width:32px;height:32px;font-size:18px}
+.actions{display:flex;gap:8px;margin-top:17px}.actions>*{flex:1}
+.week{display:grid;grid-template-columns:repeat(7,minmax(75px,1fr));gap:7px;overflow-x:auto;padding-bottom:7px}
+.day{background:#fff;border:1px solid var(--line);border-radius:13px;padding:10px 8px;min-height:100px;min-width:75px}
+.day b{font-size:12px}.day small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.day .slot{font-size:10px;background:var(--blue2);color:var(--blue);padding:5px;border-radius:7px;margin-top:7px;overflow-wrap:anywhere}
+.progress{height:8px;background:#edf0f5;border-radius:20px;overflow:hidden;margin-top:9px}.progress i{display:block;height:100%;background:var(--green);width:0}
+footer{text-align:center;color:var(--muted);font-size:10px;margin:24px 0}
+body.dark{--bg:#101827;--panel:#182338;--ink:#edf2fa;--muted:#a4b0c3;--line:#2a3850;--blue:#8ba8ff;--blue2:#25365b;--green:#4ac89a;--amber:#f0bd63;--red:#ff8585;--shadow:0 8px 28px rgba(0,0,0,.18)}
+body.dark header{background:linear-gradient(135deg,#090f20,#1b2c56)}
+body.dark nav,body.dark .sheet{background:#182338;border-color:var(--line)}
+body.dark input,body.dark select,body.dark textarea{background:#111c2d;color:var(--ink);border-color:#34445e}
+body.dark .empty{background:#182338;border-color:#40516c;color:var(--muted)}
+body.dark .btn.ghost{background:#26354b;color:#e3eaf5}
+body.dark .tag{background:#29374c;color:#c6d2e5}
+body.dark .tag.high{background:#50351e;color:#ffd09a}
+body.dark .tag.done{background:#153f34;color:#8ee0bc}
+body.dark .day{background:#182338;border-color:var(--line)}
+body.dark .day .slot{background:#25365b;color:#c5d4ff}
+body.dark .progress{background:#2a3850}
+body.dark .close{background:#29374c;color:#edf2fa}
+@media(min-width:650px){.stats{grid-template-columns:repeat(4,1fr)}.modal{align-items:center}.sheet{border-radius:22px;margin:auto}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div class="brand">◈ MY PLANNER</div><div style="display:flex;align-items:center;gap:10px"><button id="themeQuick" class="btn light" style="padding:7px 10px" onclick="toggleTheme()" aria-label="تبديل المظهر">☾</button><div class="date" id="today"></div></div></div>
+ <h1>رتّب يومك، وقرّب أهدافك.</h1><div class="sub">مساحتك لتنظيم الدراسة والحياة والإنجاز</div>
+</header>
+<div class="wrap">
+ <section id="home" class="page active">
+  <div class="stats">
+   <div class="stat"><small>المواد الدراسية</small><strong id="sSubjects">0</strong></div>
+   <div class="stat"><small>المهام المفتوحة</small><strong id="sOpen">0</strong></div>
+   <div class="stat"><small>المهام المنجزة</small><strong id="sDone">0</strong></div>
+   <div class="stat"><small>إنجاز المهام</small><strong id="sPercent">0%</strong></div>
+  </div>
+  <div class="sectionhead"><h2>مهام اليوم</h2><button class="btn light" onclick="openTask()">+ إضافة مهمة</button></div>
+  <div id="todayTasks" class="list"></div>
+  <div class="sectionhead"><h2>الأقرب موعداً</h2><span class="muted">المهام القادمة</span></div>
+  <div id="upcoming" class="list"></div>
+  <div class="sectionhead"><h2>تقدمك العام</h2></div>
+  <div class="card"><div class="top"><b>نسبة إنجاز جميع المهام</b><b id="percentLabel">0%</b></div><div class="progress"><i id="progressBar"></i></div></div>
+ </section>
+
+ <section id="subjects" class="page">
+  <div class="sectionhead"><h2>المواد الدراسية</h2><button class="btn" onclick="openSubject()">+ مادة جديدة</button></div>
+  <div class="muted" style="margin-bottom:12px">أنشئ مادة ثم اربط بها الاختبارات والكوزات والتكاليف.</div>
+  <div id="subjectList" class="list"></div>
+ </section>
+
+ <section id="tasks" class="page">
+  <div class="sectionhead"><h2>كل المهام</h2><button class="btn" onclick="openTask()">+ مهمة جديدة</button></div>
+  <div class="row" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+   <select id="filterStatus" onchange="render()"><option value="all">كل الحالات</option><option value="open">غير مكتملة</option><option value="done">مكتملة</option></select>
+   <select id="filterType" onchange="render()"><option value="all">كل الأنواع</option><option>تكليف</option><option>كوز</option><option>اختبار</option><option>مذاكرة</option><option>قراءة</option><option>مهارة</option><option>أخرى</option></select>
+  </div>
+  <div id="taskList" class="list"></div>
+ </section>
+
+ <section id="week" class="page">
+  <div class="sectionhead"><h2>خطتي الأسبوعية</h2><button class="btn" onclick="openTask(true)">+ نشاط</button></div>
+  <div class="muted" style="margin-bottom:12px">أضف أي نشاط وحدد يومه ووقته، سواء كان دراسة أو قراءة أو تطوير مهارة.</div>
+  <div class="week" id="weekGrid"></div>
+  <div class="sectionhead"><h2>أنشطة الأسبوع</h2></div>
+  <div id="weekList" class="list"></div>
+ </section>
+
+ <section id="settings" class="page">
+  <div class="sectionhead"><h2>الإعدادات والبيانات</h2></div>
+  <div class="card">
+   <b>التذكيرات</b>
+   <p class="muted">يمكن تفعيل إشعارات المتصفح عند دعمها. لكي تصلك التنبيهات يجب السماح بها، وإبقاء الصفحة مفتوحة في هذه النسخة التجريبية.</p>
+   <button class="btn light" onclick="enableNotifications()">تفعيل إشعارات المتصفح</button>
+   <p id="notifyStatus" class="muted"></p>
+  </div>
+  <div class="card" style="margin-top:12px">
+   <b>نسخة احتياطية</b><p class="muted">صدّر بياناتك للاحتفاظ بنسخة منها أو استورد نسخة سابقة.</p>
+   <div class="actions"><button class="btn light" onclick="exportData()">تصدير البيانات</button><button class="btn ghost" onclick="document.getElementById('importFile').click()">استيراد</button></div>
+   <input id="importFile" type="file" accept="application/json" hidden onchange="importData(event)">
+  </div>
+  <div class="card" style="margin-top:12px">
+   <b>إعادة ضبط</b><p class="muted">حذف جميع المواد والمهام المخزنة على هذا الجهاز.</p>
+   <button class="btn danger" onclick="resetData()">حذف جميع البيانات</button>
+  </div>
+  <footer>My Planner · نسخة أولية محلية</footer>
+ </section>
+</div>
+
+<nav>
+ <button class="active" data-page="home" onclick="go('home',this)"><span>⌂</span>الرئيسية</button>
+ <button data-page="subjects" onclick="go('subjects',this)"><span>▤</span>المواد</button>
+ <button data-page="tasks" onclick="go('tasks',this)"><span>☑</span>المهام</button>
+ <button data-page="week" onclick="go('week',this)"><span>▦</span>الأسبوع</button>
+ <button data-page="settings" onclick="go('settings',this)"><span>⚙</span>الإعدادات</button>
+</nav>
+
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+ <div class="sheet"><div class="sheethead"><h2 id="modalTitle">إضافة</h2><button class="close" onclick="closeModal()">×</button></div><div id="modalBody"></div></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let data=JSON.parse(localStorage.getItem('myPlannerData')||'{"subjects":[],"tasks":[]}');
+const days=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const today=new Date(); $('today').textContent=today.toLocaleDateString('ar',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+function save(){localStorage.setItem('myPlannerData',JSON.stringify(data));render()}
+function setTheme(mode){
+ localStorage.setItem('myPlannerTheme',mode);
+ const dark=mode==='dark'||(mode==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+ document.body.classList.toggle('dark',dark);
+ const sel=$('themeSelect');if(sel)sel.value=mode;
+ const quick=$('themeQuick');if(quick)quick.textContent=dark?'☀':'☾';
+}
+function toggleTheme(){const isDark=document.body.classList.contains('dark');setTheme(isDark?'light':'dark')}
+window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if(localStorage.getItem('myPlannerTheme')==='system')setTheme('system')});
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function go(id,btn){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));$(id).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');render()}
+function openModal(title,html){$('modalTitle').textContent=title;$('modalBody').innerHTML=html;$('modal').classList.add('show')}
+function closeModal(){$('modal').classList.remove('show')}
+function openSubject(id=null){
+ const s=data.subjects.find(x=>x.id===id)||{};
+ openModal(id?'تعديل المادة':'إضافة مادة',`<form id="subjectForm"><label>اسم المادة</label><input name="name" required maxlength="60" placeholder="مثلاً: القياسات الكهربائية" value="${esc(s.name||'')}"><label>ملاحظات (اختياري)</label><textarea name="note" rows="3" placeholder="المواضيع أو ملاحظات المادة">${esc(s.note||'')}</textarea><div class="actions"><button class="btn" type="submit">حفظ المادة</button><button class="btn ghost" type="button" onclick="closeModal()">إلغاء</button></div></form>`);
+ $('subjectForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);if(id)Object.assign(s,{name:f.get('name').trim(),note:f.get('note').trim()});else data.subjects.push({id:uid(),name:f.get('name').trim(),note:f.get('note').trim()});closeModal();save()}
+}
+function openTask(weekMode=false,id=null){
+ const t=data.tasks.find(x=>x.id===id)||{};
+ let subjectOptions='<option value="">نشاط عام / بدون مادة</option>'+data.subjects.map(s=>`<option value="${s.id}" ${t.subject===s.id?'selected':''}>${esc(s.name)}</option>`).join('');
+ let d=t.date||new Date().toISOString().slice(0,10);
+ openModal(id?'تعديل المهمة':'إضافة مهمة',`<form id="taskForm">
+ <label>عنوان المهمة أو النشاط</label><input name="title" required maxlength="90" placeholder="مثلاً: حل واجب الفصل الثالث" value="${esc(t.title||'')}">
+ <div class="row"><div><label>التصنيف</label><select name="type">${['تكليف','كوز','اختبار','مذاكرة','قراءة','مهارة','أخرى'].map(x=>`<option ${t.type===x?'selected':''}>${x}</option>`).join('')}</select></div><div><label>المادة المرتبطة</label><select name="subject">${subjectOptions}</select></div></div>
+ <div class="row"><div><label>التاريخ</label><input name="date" type="date" required value="${d}"></div><div><label>الوقت</label><input name="time" type="time" value="${esc(t.time||'')}"></div></div>
+ <div class="row"><div><label>الأولوية</label><select name="priority"><option value="عادية" ${t.priority==='عادية'?'selected':''}>عادية</option><option value="مرتفعة" ${t.priority==='مرتفعة'?'selected':''}>مرتفعة</option><option value="منخفضة" ${t.priority==='منخفضة'?'selected':''}>منخفضة</option></select></div><div><label>تذكير قبل الموعد</label><select name="remind"><option value="0">بدون تذكير</option><option value="5">5 دقائق</option><option value="15">15 دقيقة</option><option value="30">30 دقيقة</option><option value="60">ساعة</option><option value="1440">يوم</option></select></div></div>
+ <label>تفاصيل المطلوب</label><textarea name="details" rows="3" placeholder="ما الذي تريد إنجازه تحديداً؟">${esc(t.details||'')}</textarea>
+ <div class="actions"><button class="btn" type="submit">حفظ المهمة</button><button class="btn ghost" type="button" onclick="closeModal()">إلغاء</button></div></form>`);
+ $('taskForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);let obj={title:f.get('title').trim(),type:f.get('type'),subject:f.get('subject'),date:f.get('date'),time:f.get('time'),priority:f.get('priority'),remind:+f.get('remind'),details:f.get('details').trim(),done:t.done||false,reminded:t.reminded||false};if(id)Object.assign(t,obj);else data.tasks.push({id:uid(),...obj});closeModal();save()}
+}
+function subjectName(id){return data.subjects.find(s=>s.id===id)?.name||'نشاط عام'}
+function taskCard(t){return `<div class="item"><input class="check" type="checkbox" ${t.done?'checked':''} onchange="toggleTask('${t.id}')"><div class="itemmain"><div class="itemtitle" style="${t.done?'text-decoration:line-through;color:#8993a4':''}">${esc(t.title)}</div><div class="meta">${esc(subjectName(t.subject))} · ${esc(t.type)} · ${t.date}${t.time?' · '+t.time:''}</div>${t.details?`<div class="meta">${esc(t.details)}</div>`:''}<span class="tag ${t.done?'done':t.priority==='مرتفعة'?'high':''}">${t.done?'مكتملة':t.priority==='مرتفعة'?'أولوية مرتفعة':t.type}</span></div><button class="btn ghost" style="padding:7px 9px" onclick="openTask(false,'${t.id}')">✎</button><button class="btn danger" style="padding:7px 9px" onclick="deleteTask('${t.id}')">×</button></div>`}
+function toggleTask(id){let t=data.tasks.find(x=>x.id===id);t.done=!t.done;save()}
+function deleteTask(id){if(confirm('حذف هذه المهمة؟')){data.tasks=data.tasks.filter(x=>x.id!==id);save()}}
+function render(){
+ let open=data.tasks.filter(t=>!t.done).length,done=data.tasks.filter(t=>t.done).length,total=data.tasks.length,pct=total?Math.round(done/total*100):0;
+ $('sSubjects').textContent=data.subjects.length;$('sOpen').textContent=open;$('sDone').textContent=done;$('sPercent').textContent=pct+'%';$('percentLabel').textContent=pct+'%';$('progressBar').style.width=pct+'%';
+ let date=new Date().toISOString().slice(0,10),sorted=[...data.tasks].sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+ let todayTasks=sorted.filter(t=>t.date===date&&!t.done);$('todayTasks').innerHTML=todayTasks.length?todayTasks.map(taskCard).join(''):'<div class="empty">لا توجد مهام مسجلة لهذا اليوم. أضف مهمة وابدأ بتنظيم يومك.</div>';
+ let up=sorted.filter(t=>!t.done&&t.date>=date).slice(0,5);$('upcoming').innerHTML=up.length?up.map(taskCard).join(''):'<div class="empty">لا توجد مهام قادمة.</div>';
+ $('subjectList').innerHTML=data.subjects.length?data.subjects.map(s=>{let ts=data.tasks.filter(t=>t.subject===s.id),dn=ts.filter(t=>t.done).length;return `<div class="item"><div class="itemmain"><div class="itemtitle">${esc(s.name)}</div><div class="meta">${ts.length} مهمة · ${dn} مكتملة</div>${s.note?`<div class="meta">${esc(s.note)}</div>`:''}<span class="tag">${ts.length?Math.round(dn/ts.length*100):0}% إنجاز</span></div><button class="btn light" onclick="openSubject('${s.id}')">تعديل</button><button class="btn danger" onclick="deleteSubject('${s.id}')">×</button></div>`}).join(''):'<div class="empty">لم تضف أي مادة بعد.</div>';
+ let status=$('filterStatus')?.value||'all',type=$('filterType')?.value||'all';let filtered=sorted.filter(t=>(status==='all'||(status==='done'?t.done:!t.done))&&(type==='all'||t.type===type));$('taskList').innerHTML=filtered.length?filtered.map(taskCard).join(''):'<div class="empty">لا توجد مهام تطابق التصفية.</div>';
+ let start=new Date();start.setDate(start.getDate()-start.getDay());let weekTasks=sorted.filter(t=>{let dt=new Date(t.date+'T00:00:00');return dt>=start&&dt<new Date(start.getTime()+7*86400000)});
+ $('weekGrid').innerHTML=days.map((day,i)=>{let dt=new Date(start);dt.setDate(start.getDate()+i);let key=dt.toISOString().slice(0,10),arr=weekTasks.filter(t=>t.date===key);return `<div class="day"><b>${day}</b><small>${dt.getDate()}/${dt.getMonth()+1}</small>${arr.map(t=>`<div class="slot">${esc(t.time||'')} ${esc(t.title)}</div>`).join('')}</div>`}).join('');
+ $('weekList').innerHTML=weekTasks.length?weekTasks.map(taskCard).join(''):'<div class="empty">أسبوعك فارغ حالياً. أضف أنشطة لتوزيعها على أيام الأسبوع.</div>';
+}
+function deleteSubject(id){if(confirm('حذف المادة؟ ستبقى مهامها كأنشطة عامة.')){data.subjects=data.subjects.filter(s=>s.id!==id);data.tasks.forEach(t=>{if(t.subject===id)t.subject='' });save()}}
+async function enableNotifications(){if(!('Notification'in window)){$('notifyStatus').textContent='هذا المتصفح لا يدعم إشعارات الويب.';return}let p=await Notification.requestPermission();$('notifyStatus').textContent=p==='granted'?'تم السماح بالإشعارات. اترك الصفحة مفتوحة لتعمل التذكيرات في هذه النسخة.':'لم يتم منح إذن الإشعارات.'}
+function checkReminders(){if(!('Notification'in window)||Notification.permission!=='granted')return;let now=Date.now();data.tasks.forEach(t=>{if(t.done||!t.time||!t.remind||t.reminded)return;let due=new Date(t.date+'T'+t.time+':00').getTime()-t.remind*60000;if(now>=due&&now<due+60000){new Notification('تذكير: '+t.title,{body:subjectName(t.subject)+' · '+t.date+' '+t.time});t.reminded=true;localStorage.setItem('myPlannerData',JSON.stringify(data))}})}
+function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='my-planner-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let file=e.target.files[0];if(!file)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.subjects)||!Array.isArray(x.tasks))throw 0;data=x;save();alert('تم استيراد البيانات')}catch{alert('الملف غير صالح')}};r.readAsText(file)}
+function resetData(){if(confirm('هل أنت متأكد؟ لا يمكن التراجع عن حذف البيانات.')){data={subjects:[],tasks:[]};save()}}
+setTheme(localStorage.getItem('myPlannerTheme')||'light');render();setInterval(checkReminders,20000);
+</script>
+<script>if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));</script>
+</body></html>

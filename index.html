@@ -27,8 +27,8 @@ h2{font-size:17px;margin:0}.muted{color:var(--muted);font-size:12px}
 .tag.high{background:#fff0e9;color:#b45309}.tag.done{background:#e6f7ef;color:#14734e}
 .check{width:20px;height:20px;accent-color:var(--green);margin-top:2px}
 .empty{padding:22px;text-align:center;color:var(--muted);background:#fff;border:1px dashed #cbd5e1;border-radius:15px;font-size:13px}
-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 4px calc(9px + env(safe-area-inset-bottom));z-index:5}
-nav button{border:0;background:none;color:#758196;font-size:11px;display:grid;gap:4px;justify-items:center;min-width:58px}
+nav{overflow-x:auto;gap:3px;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 4px calc(9px + env(safe-area-inset-bottom));z-index:5}
+nav button{flex:0 0 auto;border:0;background:none;color:#758196;font-size:11px;display:grid;gap:4px;justify-items:center;min-width:58px}
 nav button.active{color:var(--blue);font-weight:800}nav span{font-size:19px}
 .page{display:none}.page.active{display:block}
 input,select,textarea{width:100%;border:1px solid #d7deea;border-radius:11px;padding:11px;background:#fff;color:var(--ink);font:inherit;font-size:14px}
@@ -58,13 +58,14 @@ body.dark .day{background:#182338;border-color:var(--line)}
 body.dark .day .slot{background:#25365b;color:#c5d4ff}
 body.dark .progress{background:#2a3850}
 body.dark .close{background:#29374c;color:#edf2fa}
+.quickgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}.quickgrid .btn{padding:12px 6px}.timer{font-size:58px;font-weight:850;letter-spacing:2px;text-align:center;color:var(--blue);padding:16px 0}.focusbox{text-align:center}.motivation{border-color:#d9e4ff!important}
 @media(min-width:650px){.stats{grid-template-columns:repeat(4,1fr)}.modal{align-items:center}.sheet{border-radius:22px;margin:auto}}
 </style>
 </head>
 <body>
 <header>
  <div class="top"><div class="brand">◈ MY PLANNER</div><div style="display:flex;align-items:center;gap:10px"><button id="themeQuick" class="btn light" style="padding:7px 10px" onclick="toggleTheme()" aria-label="تبديل المظهر">☾</button><div class="date" id="today"></div></div></div>
- <h1>رتّب يومك، وقرّب أهدافك.</h1><div class="sub">مساحتك لتنظيم الدراسة والحياة والإنجاز</div>
+ <h1>انهض يا مجد، أمك منتظر نجاحك.</h1><div class="sub">كل خطوة اليوم تقرّبك من النجاح الذي تتمناه.</div>
 </header>
 <div class="wrap">
  <section id="home" class="page active">
@@ -74,6 +75,8 @@ body.dark .close{background:#29374c;color:#edf2fa}
    <div class="stat"><small>المهام المنجزة</small><strong id="sDone">0</strong></div>
    <div class="stat"><small>إنجاز المهام</small><strong id="sPercent">0%</strong></div>
   </div>
+  <div class="card motivation" style="margin:14px 0;background:linear-gradient(135deg,#eaf0ff,#fff);color:#203d83"><b>رسالتك اليوم</b><div style="font-size:13px;margin-top:5px">انهض، ابدأ، ولا تؤجل حلمك. أمك تنتظر نجاحك.</div></div>
+  <div class="quickgrid"><button class="btn light" onclick="goToPage('habits')">✦ عاداتي</button><button class="btn light" onclick="goToPage('focus')">◷ التركيز</button><button class="btn light" onclick="goToPage('library')">▤ مكتبتي</button><button class="btn light" onclick="goToPage('academic')">▣ سجلي الأكاديمي</button></div>
   <div class="sectionhead"><h2>مهام اليوم</h2><button class="btn light" onclick="openTask()">+ إضافة مهمة</button></div>
   <div id="todayTasks" class="list"></div>
   <div class="sectionhead"><h2>الأقرب موعداً</h2><span class="muted">المهام القادمة</span></div>
@@ -105,6 +108,24 @@ body.dark .close{background:#29374c;color:#edf2fa}
   <div id="weekList" class="list"></div>
  </section>
 
+ <section id="habits" class="page">
+  <div class="sectionhead"><h2>متتبع العادات</h2><button class="btn" onclick="addHabit()">+ عادة</button></div>
+  <p class="muted">تابع عاداتك اليومية وابنِ استمرارية صغيرة كل يوم.</p><div id="habitList" class="list"></div>
+ </section>
+ <section id="focus" class="page">
+  <div class="sectionhead"><h2>مؤقت التركيز</h2><span class="muted">Pomodoro</span></div>
+  <div class="card focusbox"><div class="muted">جلسة تركيز</div><div id="timerDisplay" class="timer">25:00</div><div class="muted" id="timerLabel">جاهز للبدء</div><div class="actions"><button class="btn" id="timerStart" onclick="toggleTimer()">ابدأ</button><button class="btn ghost" onclick="resetTimer()">إعادة ضبط</button></div><div class="actions"><button class="btn light" onclick="setTimer(25,'تركيز')">25 دقيقة</button><button class="btn light" onclick="setTimer(5,'استراحة')">استراحة 5 دقائق</button></div></div>
+  <div class="card" style="margin-top:12px"><b>جلسات اليوم</b><strong id="focusCount" style="display:block;font-size:25px;margin-top:6px">0</strong><span class="muted">جلسة مكتملة</span></div>
+ </section>
+ <section id="library" class="page">
+  <div class="sectionhead"><h2>مكتبتي</h2><button class="btn" onclick="addBook()">+ كتاب</button></div><p class="muted">سجّل قراءاتك وتابع تقدمك صفحة بصفحة.</p><div id="bookList" class="list"></div>
+ </section>
+ <section id="academic" class="page">
+  <div class="sectionhead"><h2>السجل الأكاديمي</h2><button class="btn" onclick="addGrade()">+ درجة</button></div><div class="card"><small class="muted">متوسط الدرجات المسجلة</small><strong id="gradeAverage" style="display:block;font-size:28px">—</strong></div><div id="gradeList" class="list" style="margin-top:12px"></div>
+ </section>
+ <section id="reports" class="page">
+  <div class="sectionhead"><h2>تقارير الإنجاز</h2></div><div class="stats"><div class="stat"><small>المهام المكتملة</small><strong id="reportDone">0</strong></div><div class="stat"><small>العادات المسجلة</small><strong id="reportHabits">0</strong></div><div class="stat"><small>الكتب</small><strong id="reportBooks">0</strong></div><div class="stat"><small>جلسات التركيز</small><strong id="reportFocus">0</strong></div></div><div class="card" style="margin-top:12px"><b>إنجاز المهام</b><div class="progress"><i id="reportProgress"></i></div><p id="reportText" class="muted"></p></div>
+ </section>
  <section id="settings" class="page">
   <div class="sectionhead"><h2>الإعدادات والبيانات</h2></div>
   <div class="card">
@@ -128,9 +149,13 @@ body.dark .close{background:#29374c;color:#edf2fa}
 
 <nav>
  <button class="active" data-page="home" onclick="go('home',this)"><span>⌂</span>الرئيسية</button>
- <button data-page="subjects" onclick="go('subjects',this)"><span>▤</span>المواد</button>
  <button data-page="tasks" onclick="go('tasks',this)"><span>☑</span>المهام</button>
  <button data-page="week" onclick="go('week',this)"><span>▦</span>الأسبوع</button>
+ <button data-page="habits" onclick="go('habits',this)"><span>✦</span>العادات</button>
+ <button data-page="focus" onclick="go('focus',this)"><span>◷</span>التركيز</button>
+ <button data-page="library" onclick="go('library',this)"><span>▤</span>القراءة</button>
+ <button data-page="academic" onclick="go('academic',this)"><span>▣</span>الأكاديمي</button>
+ <button data-page="reports" onclick="go('reports',this)"><span>▥</span>التقارير</button>
  <button data-page="settings" onclick="go('settings',this)"><span>⚙</span>الإعدادات</button>
 </nav>
 
@@ -141,9 +166,30 @@ body.dark .close{background:#29374c;color:#edf2fa}
 <script>
 const $=id=>document.getElementById(id);
 let data=JSON.parse(localStorage.getItem('myPlannerData')||'{"subjects":[],"tasks":[]}');
+// Additive migration: preserve existing subjects/tasks and initialize new modules only when absent.
+data.habits ||= []; data.books ||= []; data.grades ||= []; data.focusSessions ||= 0;
 const days=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const today=new Date(); $('today').textContent=today.toLocaleDateString('ar',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
 function save(){localStorage.setItem('myPlannerData',JSON.stringify(data));render()}
+function goToPage(id){const b=document.querySelector(`nav button[data-page="${id}"]`);if(b)go(id,b)}
+
+function addHabit(){const name=prompt('ما العادة التي تريد متابعتها؟');if(!name||!name.trim())return;data.habits.push({id:uid(),name:name.trim(),days:[]});save()}
+function toggleHabit(id){const h=data.habits.find(x=>x.id===id),d=new Date().toISOString().slice(0,10);h.days ||= [];h.days.includes(d)?h.days=h.days.filter(x=>x!==d):h.days.push(d);save()}
+function addBook(){const title=prompt('عنوان الكتاب:');if(!title||!title.trim())return;const author=prompt('اسم المؤلف (اختياري):')||'';const total=Math.max(0,parseInt(prompt('عدد الصفحات الكلي (اختياري):')||'0')||0);data.books.push({id:uid(),title:title.trim(),author,total,read:0});save()}
+function updateBook(id){const b=data.books.find(x=>x.id===id),v=prompt('كم صفحة قرأت حتى الآن؟',String(b.read||0));if(v===null)return;b.read=Math.max(0,Math.min(b.total||999999,parseInt(v)||0));save()}
+function addGrade(){const subject=prompt('اسم المادة:');if(!subject||!subject.trim())return;const score=Number(prompt('درجتك:')),max=Number(prompt('الدرجة النهائية:'));if(!Number.isFinite(score)||!Number.isFinite(max)||max<=0||score<0||score>max){alert('تحقق من الدرجات المدخلة');return}data.grades.push({id:uid(),subject:subject.trim(),score,max});save()}
+let timerSeconds=1500,timerInterval=null,timerKind='تركيز';
+function showTimer(){$('timerDisplay').textContent=String(Math.floor(timerSeconds/60)).padStart(2,'0')+':'+String(timerSeconds%60).padStart(2,'0');$('timerLabel').textContent=timerKind}
+function setTimer(min,kind){clearInterval(timerInterval);timerInterval=null;timerSeconds=min*60;timerKind=kind;$('timerStart').textContent='ابدأ';showTimer()}
+function toggleTimer(){if(timerInterval){clearInterval(timerInterval);timerInterval=null;$('timerStart').textContent='استئناف';return}$('timerStart').textContent='إيقاف';timerInterval=setInterval(()=>{timerSeconds--;showTimer();if(timerSeconds<=0){clearInterval(timerInterval);timerInterval=null;$('timerStart').textContent='ابدأ';if(timerKind==='تركيز')data.focusSessions=(data.focusSessions||0)+1;save();alert(timerKind==='تركيز'?'أحسنت! انتهت جلسة التركيز.':'انتهت الاستراحة.')}},1000)}
+function resetTimer(){clearInterval(timerInterval);timerInterval=null;timerSeconds=(timerKind==='تركيز'?25:5)*60;$('timerStart').textContent='ابدأ';showTimer()}
+function renderExtra(){
+ $('habitList').innerHTML=data.habits.length?data.habits.map(h=>{h.days ||= [];let done=h.days.includes(new Date().toISOString().slice(0,10));return `<div class="item"><div class="itemmain"><b>${esc(h.name)}</b><div class="meta">${h.days.length} يوم إنجاز مسجل</div></div><button class="btn ${done?'ghost':'light'}" onclick="toggleHabit('${h.id}')">${done?'تم اليوم ✓':'إنجاز اليوم'}</button></div>`}).join(''):'<div class="empty">أضف أول عادة تريد الالتزام بها.</div>';
+ $('bookList').innerHTML=data.books.length?data.books.map(b=>`<div class="item"><div class="itemmain"><b>${esc(b.title)}</b><div class="meta">${esc(b.author||'')} · ${b.read||0}${b.total?' / '+b.total+' صفحة':''}</div><div class="progress"><i style="width:${b.total?Math.min(100,(b.read||0)/b.total*100):0}%"></i></div></div><button class="btn light" onclick="updateBook('${b.id}')">تحديث</button></div>`).join(''):'<div class="empty">مكتبتك فارغة. أضف كتابك الحالي.</div>';
+ const avg=data.grades.length?Math.round(data.grades.reduce((a,g)=>a+g.score/g.max*100,0)/data.grades.length):null;$('gradeAverage').textContent=avg===null?'—':avg+'%';$('gradeList').innerHTML=data.grades.length?data.grades.map(g=>`<div class="item"><div class="itemmain"><b>${esc(g.subject)}</b><div class="meta">${g.score} من ${g.max} · ${Math.round(g.score/g.max*100)}%</div></div></div>`).join(''):'<div class="empty">لم تسجل درجات بعد.</div>';
+ $('focusCount').textContent=data.focusSessions||0;$('reportDone').textContent=data.tasks.filter(t=>t.done).length;$('reportHabits').textContent=data.habits.length;$('reportBooks').textContent=data.books.length;$('reportFocus').textContent=data.focusSessions||0;let total=data.tasks.length,done=data.tasks.filter(t=>t.done).length,p=total?Math.round(done/total*100):0;$('reportProgress').style.width=p+'%';$('reportText').textContent=`أنجزت ${done} من أصل ${total} مهمة (${p}%).`;showTimer();
+}
+
 function setTheme(mode){
  localStorage.setItem('myPlannerTheme',mode);
  const dark=mode==='dark'||(mode==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
@@ -183,7 +229,7 @@ function deleteTask(id){if(confirm('حذف هذه المهمة؟')){data.tasks=d
 function render(){
  let open=data.tasks.filter(t=>!t.done).length,done=data.tasks.filter(t=>t.done).length,total=data.tasks.length,pct=total?Math.round(done/total*100):0;
  $('sSubjects').textContent=data.subjects.length;$('sOpen').textContent=open;$('sDone').textContent=done;$('sPercent').textContent=pct+'%';$('percentLabel').textContent=pct+'%';$('progressBar').style.width=pct+'%';
- let date=new Date().toISOString().slice(0,10),sorted=[...data.tasks].sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+ let date=new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0')+'-'+String(new Date().getDate()).padStart(2,'0'),sorted=[...data.tasks].sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
  let todayTasks=sorted.filter(t=>t.date===date&&!t.done);$('todayTasks').innerHTML=todayTasks.length?todayTasks.map(taskCard).join(''):'<div class="empty">لا توجد مهام مسجلة لهذا اليوم. أضف مهمة وابدأ بتنظيم يومك.</div>';
  let up=sorted.filter(t=>!t.done&&t.date>=date).slice(0,5);$('upcoming').innerHTML=up.length?up.map(taskCard).join(''):'<div class="empty">لا توجد مهام قادمة.</div>';
  $('subjectList').innerHTML=data.subjects.length?data.subjects.map(s=>{let ts=data.tasks.filter(t=>t.subject===s.id),dn=ts.filter(t=>t.done).length;return `<div class="item"><div class="itemmain"><div class="itemtitle">${esc(s.name)}</div><div class="meta">${ts.length} مهمة · ${dn} مكتملة</div>${s.note?`<div class="meta">${esc(s.note)}</div>`:''}<span class="tag">${ts.length?Math.round(dn/ts.length*100):0}% إنجاز</span></div><button class="btn light" onclick="openSubject('${s.id}')">تعديل</button><button class="btn danger" onclick="deleteSubject('${s.id}')">×</button></div>`}).join(''):'<div class="empty">لم تضف أي مادة بعد.</div>';
@@ -191,6 +237,7 @@ function render(){
  let start=new Date();start.setDate(start.getDate()-start.getDay());let weekTasks=sorted.filter(t=>{let dt=new Date(t.date+'T00:00:00');return dt>=start&&dt<new Date(start.getTime()+7*86400000)});
  $('weekGrid').innerHTML=days.map((day,i)=>{let dt=new Date(start);dt.setDate(start.getDate()+i);let key=dt.toISOString().slice(0,10),arr=weekTasks.filter(t=>t.date===key);return `<div class="day"><b>${day}</b><small>${dt.getDate()}/${dt.getMonth()+1}</small>${arr.map(t=>`<div class="slot">${esc(t.time||'')} ${esc(t.title)}</div>`).join('')}</div>`}).join('');
  $('weekList').innerHTML=weekTasks.length?weekTasks.map(taskCard).join(''):'<div class="empty">أسبوعك فارغ حالياً. أضف أنشطة لتوزيعها على أيام الأسبوع.</div>';
+ renderExtra();
 }
 function deleteSubject(id){if(confirm('حذف المادة؟ ستبقى مهامها كأنشطة عامة.')){data.subjects=data.subjects.filter(s=>s.id!==id);data.tasks.forEach(t=>{if(t.subject===id)t.subject='' });save()}}
 async function enableNotifications(){if(!('Notification'in window)){$('notifyStatus').textContent='هذا المتصفح لا يدعم إشعارات الويب.';return}let p=await Notification.requestPermission();$('notifyStatus').textContent=p==='granted'?'تم السماح بالإشعارات. اترك الصفحة مفتوحة لتعمل التذكيرات في هذه النسخة.':'لم يتم منح إذن الإشعارات.'}

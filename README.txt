@@ -1,10 +1,13 @@
-My Planner PWA package
+My Planner 2.0
 
-Upload the CONTENTS of this folder to a static web host using HTTPS.
-Then on Android open the hosted URL in Chrome > menu (⋮) > Install app / Add to Home screen.
+تحديث جديد يضيف: لوحة رئيسية برسالة تحفيزية، متتبع العادات، مؤقت التركيز Pomodoro، مكتبة القراءة، السجل الأكاديمي، وتقارير الإنجاز.
 
-The app supports a home-screen icon, standalone launch, offline asset caching, and local data.
-Export your data from Settings for backup.
+طريقة التحديث مع الحفاظ على بياناتك:
+1) لا تمسح بيانات الموقع ولا تستخدم خيار حذف البيانات.
+2) ارفع محتويات هذا المجلد إلى مستودع GitHub نفسه واستبدل الملفات القديمة.
+3) انتظر اكتمال GitHub Pages ثم افتح الرابط نفسه مع اتصال VPN إذا لزم.
+4) حدّث الصفحة. ستبقى بيانات المواد والمهام في تخزين المتصفح المحلي، وتضاف الحقول الجديدة تلقائياً.
 
-Reminder limitation: this version's reminder loop works while the page is active.
-Reliable scheduled alerts after closing the app need native Android scheduling or a push-notification backend.
+مهم: لا تحذف بيانات الموقع/التطبيق ولا تمسح بيانات Chrome. خذ نسخة احتياطية من الإعدادات قبل التحديث.
+
+التذكيرات ما زالت تعمل فقط أثناء بقاء الصفحة نشطة؛ التنبيه الموثوق بعد إغلاق التطبيق يحتاج إصدار Android أصلي أو خدمة إشعارات خلفية.
